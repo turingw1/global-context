@@ -1,6 +1,6 @@
 # Global College, Global Context
 
-**agent面对本科阶段的任务，瓶颈早就不是模型能力，而是任务 context。Context is everything.**
+**Agent面对本科阶段的任务，瓶颈早就不是模型能力，而是任务 context。Context is everything.**
 
 现在的模型写代码、读论文、做 PPT 都够用了。输出质量（分数）不高，有没有想过其实是因为没人告诉它：老师的要求在课堂上，在课件里，在作业中，在群里刚发了，等等等等。
 
