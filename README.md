@@ -19,7 +19,7 @@
 
 写简历、找推荐信、排复习计划也一样。同一份 context，想怎么用都行。
 
-<!-- 主视频放这里：在 GitHub 网页上编辑 README，把 mp4 拖进来（免费账号上限 10 MB）。 -->
+https://github.com/user-attachments/assets/1e90ff61-a41f-491c-bcbf-82a0c7d57a04
 
 ## 配置一次，一直能用
 
