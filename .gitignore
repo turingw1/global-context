@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# 自己的资料和密钥，不要传上来
+/GC/
+/gc-demo/
+.global-context/
+gate.log
+.env
+*.key
+*.pem
