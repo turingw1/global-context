@@ -285,10 +285,25 @@ class Sync:
             if not (self.root / "wiki" / name).exists():        # 这两份多年没更新，取一次就够
                 self.tried(f"同学经验 {name}", work)
 
+    def known(self, found: list, site: dict | None, demo: bool) -> list:
+        """没见过的课自动建好文件夹；见过、但文件夹被用户删了的，就是不想管，跳过。"""
+        seen, keep = set(self.old.get("courses", [])), []
+        for c in found:
+            home = self.root / "courses" / nw.code_of(c)
+            if not home.exists():
+                if c["id"] in seen:
+                    continue
+                nw.build(self.root, [c], self.gate, site=site, demo=demo)
+                if self.old:
+                    self.log.append(f"新课接上了：{c.get('name') or nw.code_of(c)}（`courses/{nw.code_of(c)}`）")
+            keep.append(c)
+        self.new["courses"] = sorted(seen | {c["id"] for c in found})
+        return keep
+
     def run(self, only: set, demo: bool) -> str:
         active = nw.courses(self.gate)
         site = next((c for c in active if nw.is_notices(c)), None)
-        jobs = [lambda c=c: self.course(c) for c in active if not nw.is_notices(c)] if "courses" in only else []
+        jobs = [lambda c=c: self.course(c) for c in self.known([c for c in active if not nw.is_notices(c)], site, demo)] if "courses" in only else []
         if "notices" in only and site:
             jobs.append(lambda: self.notices(site))
         if not demo:

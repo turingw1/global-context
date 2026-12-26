@@ -1,6 +1,7 @@
 """只用标准库：python3 -m unittest discover tests"""
 import datetime as dt
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -273,6 +274,28 @@ class Crew(unittest.TestCase):
             self.assertRegex(again, r"KITE2200J 改了时间：Lab 3 骨架受力，截止 .+ → ")
             self.assertIn("KITE2200J 新公告：Lab 3 提前一天交", again)
             self.assertNotIn(self.canvas.token, "".join(p.read_text(encoding="utf-8") for p in root.rglob("*") if p.is_file()))
+
+    def test_new_course_is_picked_up_and_deleted_one_stays_gone(self):
+        import fake_canvas
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "GC"
+            run = lambda: sync.Sync(root, self.url).run({"courses"}, demo=True)      # noqa: E731
+            run()
+            mine = root / "courses" / "TEA1010J"
+            (mine / "HANDOFF.md").write_text("我写的", encoding="utf-8")
+            shutil.rmtree(root / "courses" / "STAR3050J")
+            fake_canvas.COURSES.append((105, "BREW2000J", "手冲咖啡", ""))
+            fake_canvas.FILES[105] = []
+            try:
+                said = run()
+            finally:
+                fake_canvas.COURSES.pop()
+                del fake_canvas.FILES[105]
+            self.assertIn("新课接上了", said)
+            self.assertTrue((root / "courses" / "BREW2000J" / "canvas" / "assignments.md").exists())
+            self.assertIn("BREW2000J", (root / "manager" / "ROSTER.md").read_text(encoding="utf-8"))
+            self.assertFalse((root / "courses" / "STAR3050J").exists())
+            self.assertEqual((mine / "HANDOFF.md").read_text(encoding="utf-8"), "我写的")
 
     def test_page_text_keeps_structure(self):
         html = ('<div class="nav"><a href="/x">菜单</a></div><div class="a entry-content b"><div class="et_pb_column_1_4 x"><div>左边</div><ul><li>栏目</li></ul></div><h2>毕业要求</h2><div><ul><li>总学分 <b>140</b></li></ul></div>'
