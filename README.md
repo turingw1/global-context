@@ -1,61 +1,84 @@
-# Global College, Global Context
+<p align="center">
+  <a href="https://claude.com/product/claude-code"><img src="assets/agents/claude-code.svg" width="96" alt="Claude Code"></a>
+  <a href="https://openai.com/codex/"><img src="assets/agents/codex.svg" width="96" alt="Codex"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="assets/agents/dsh.svg" width="96" alt="DeepSeek Harness"></a>
+  <a href="https://www.workbuddy.cn/"><img src="assets/agents/workbuddy.svg" width="96" alt="WorkBuddy"></a>
+  <a href="https://antigravity.google/"><img src="assets/agents/agy.svg" width="96" alt="Antigravity"></a>
+</p>
 
-**Context is everything you need for undergraduate tasks.**
-面对本科阶段要求清晰，答案明确的课程任务，限制你的agent输出质量的早已不是模型能力；而是你是否将所有context跟你的agent对齐。
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/title-dark.svg">
+    <img src="assets/title-light.svg" width="520" alt="Global College, Global Context">
+  </picture>
+</p>
 
-写代码、读论文、做 PPT 其实模型都能胜任，输出质量不高，往往是因为没人告诉它：老师的要求散在课堂上、课件里、作业里，还有群里刚发的那条消息。
+<p align="center"><strong>Context is everything you need for undergraduate tasks.</strong></p>
 
-我们把 GC 本科四年的 context 全部接给你的 agent：课程、教务、培养方案、海外项目。接一次，从选课到毕业，所有 context 都在你本地的一个文件夹里，哪个 agent 都能读。
+<p align="center">
+  <a href="#接上之后你可以直接问">可以问什么</a> ·
+  <a href="#如何配置">如何配置</a> ·
+  <a href="#建议接上的-context">建议接上的 context</a> ·
+  <a href="#honor-code">Honor Code</a>
+</p>
+
+面对本科阶段要求清晰、答案明确的课程任务，限制你的 agent 输出质量的早已不是模型能力，而是你是否将所有 context 跟你的 agent 对齐。
+
+写代码、读论文、做 PPT，其实模型都能胜任。输出质量不高，往往是因为没人告诉它：老师的要求散在课堂上、课件里、作业里，还有群里刚发的那条消息。
+
+所以我们把 GC 本科四年的 context 全部接给你的 agent，包括课程、教务、培养方案和海外项目。你只需要配置一次，从选课到毕业，所有 context 都会保存在你本地的一个文件夹里，不管你用哪个 agent 都可以读取。
 
 ![动图：课程、教务、规则、海外项目、成绩、消息和同学经验汇进本地工作区，agent 汇总、核对、执行、检查，成果送回给你审批](assets/overview.gif)
 
-## 接上以后，直接问
+## 接上之后，你可以直接问
 
-- **“上周四没去上课，错过什么了？”** 读完整节课的回放和课件，对上群里的通知，告诉你要补什么、什么时候截止。
-- **“按老师的模版，给期中 pre 起个初稿。”** 先翻出模版和老师课上提过的要求，再动手做。
-- **“我还差多少学分？”** 对着你这一级的培养方案算，把剩下几个学期排好。
-- **“去 UMich，双学位还是 GDP？”** 按你的年级比门槛、时间和材料。
-- **“JOJ 为什么是零分？”** 读日志，对要求，找到原因改好。
-- **“还有什么 ddl？”** 所有课一张表，最急的排最前。
+- **“上周四没去上课，错过什么了？”** agent 会看完整节课的回放和课件，再对照群里的通知，告诉你需要补哪些内容、什么时候截止。
+- **“按老师的模版，给期中 pre 起个初稿。”** 它会先找到老师给的模版和课上提过的要求，然后再开始动手做。
+- **“我还差多少学分？”** 根据你这一级的培养方案算清楚还差哪些课，顺便帮你把剩下几个学期排好。
+- **“去 UMich，双学位还是 GDP？”** 结合你现在的年级，比较两个项目的申请门槛、时间和需要准备的材料。
+- **“JOJ 为什么是零分？”** 把评测日志和作业要求放在一起看，找到出错的原因并改好。
+- **“还有什么 ddl？”** 把所有课的截止时间整理成一张表，最急的放在最前面。
 
-写简历、找推荐信、排复习计划也一样。同一份 context，想怎么用都行。
+写简历、找推荐信、排复习计划的时候，用的也是同一份 context，你不需要每次都重新介绍一遍自己。
+
+完整的使用过程可以看这个视频：
 
 https://github.com/user-attachments/assets/1e90ff61-a41f-491c-bcbf-82a0c7d57a04
 
-## 配置一次，一直能用
+## 如何配置
 
-下载这个仓库，用 Claude、Codex 或者你顺手的 agent 打开，说一句 **“帮我配置”**。
+下载这个仓库，用 Claude、Codex 或者你平时习惯用的 agent 打开，然后跟它说一句 **“帮我配置”** 就可以了。
 
-你只需要拿一个 Canvas token，地址在这：**https://oc.sjtu.edu.cn/profile/settings**
+整个过程中需要你自己动手的只有一步：去 Canvas 的设置页面创建一个 token，然后贴进 agent 弹出来的网页里。设置页面的地址是：**https://oc.sjtu.edu.cn/profile/settings**
 
 [![配置六步：打开说帮我配置，点进 Canvas 设置页，创建访问许可证，复制 token，贴回来，直接问](assets/setup.jpg)](assets/setup.mp4)
 
-剩下的 agent 自己接好，新学期的课也会自动接上。[看 50 秒完整演示](assets/setup.mp4)
+剩下的步骤 agent 会自己完成，以后每个新学期的课也会自动接上，不需要重新配置。如果中间哪一步不确定，可以看[这段 50 秒的完整演示](assets/setup.mp4)。
 
 ## 建议接上的 context
 
-至少把这些接上，效果就很好了。都是本地的 Markdown 文件，加什么、删什么、怎么组织，随你。
+我们建议至少把下面这些 context 接上，这样 agent 的输出就已经很好了。它们都是保存在你本地的 Markdown 文件，你可以按照自己的习惯增加、删除或者重新整理。
 
-| Context | 有什么 | 从哪来 |
+| Context | 包含什么 | 怎么获取 |
 |---|---|---|
-| 课程 | 作业、公告、课件、评分、课堂回放字幕 | Canvas，自动 |
-| 教务 | 选课、考试、毕设、奖学金 | Canvas 通知，自动 |
-| 培养 | 培养方案、专业、辅修、Honor Code、校历 | 学院官网，自动 |
-| 海外 | 双学位、GDP、交换、冬季项目 | 学院官网，自动 |
-| 经验 | 学长学姐写的指南 | GitHub，自动 |
-| 你 | 年级、专业、成绩、最近在忙什么 | 告诉它一次 |
-| 群聊和邮件 | 临时改动、口头要求 | 转发给它 |
+| 课程 | 作业、公告、课件、评分、课堂回放字幕 | 从 Canvas 自动同步 |
+| 教务 | 选课、考试、毕设、奖学金 | 从 Canvas 通知自动同步 |
+| 培养 | 培养方案、专业、辅修、Honor Code、校历 | 从学院官网自动获取 |
+| 海外 | 双学位、GDP、交换、冬季项目 | 从学院官网自动获取 |
+| 经验 | 学长学姐写的指南 | 从 GitHub 自动获取 |
+| 你自己 | 年级、专业、成绩、最近在忙什么 | 你告诉 agent 一次就行 |
+| 群聊和邮件 | 临时改动、口头要求 | 你看到之后转发给 agent |
 
 ## Honor Code
 
-按 GC [Honor Code](https://gc.sjtu.edu.cn/academics/academic-integrity/honor-code/) 使用：
+使用这个项目的时候，请遵守 GC 的 [Honor Code](https://gc.sjtu.edu.cn/academics/academic-integrity/honor-code/)，其中跟 AI 使用关系最大的是这几条：
 
-1. AI 默认可以用，老师另有要求的，以老师为准。（§5）
-2. 引用别人的内容要注明出处，交上去的是自己的工作。（§4）
-3. 课件、作业题和课堂录像归老师所有，只给自己用，不外传。（§8）
-4. 修课期间不把自己的作业给别人看，过程文件保留到课程结束后 90 天。（§9）
+1. 默认情况下可以使用 AI，但是如果老师有另外的要求，以老师的要求为准。（§5）
+2. 引用别人的内容需要注明出处，最后交上去的必须是你自己的工作。（§4）
+3. 课件、作业题和课堂录像都归老师所有，只能自己学习用，不要传给别人。（§8）
+4. 修课期间不要把自己的作业给别人看，过程文件需要保留到课程结束后 90 天。（§9）
 
-这个项目不会替你交作业，提交由你自己来。
+这个项目不会替你提交作业，agent 做完之后需要你自己检查，然后由你自己提交。
 
 ## License
 
