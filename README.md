@@ -1,15 +1,15 @@
 <p align="center">
-  <a href="https://claude.com/product/claude-code"><img src="assets/agents/claude-code.svg" width="96" alt="Claude Code"></a>
-  <a href="https://openai.com/codex/"><img src="assets/agents/codex.svg" width="96" alt="Codex"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="assets/agents/dsh.svg" width="96" alt="DeepSeek Harness"></a>
-  <a href="https://www.workbuddy.cn/"><img src="assets/agents/workbuddy.svg" width="96" alt="WorkBuddy"></a>
-  <a href="https://antigravity.google/"><img src="assets/agents/agy.svg" width="96" alt="Antigravity"></a>
+  <a href="https://claude.com/product/claude-code"><img src="https://github.com/user-attachments/assets/019a5f2d-808d-484c-8117-def98543f1ae" width="96" alt="Claude Code"></a>
+  <a href="https://openai.com/codex/"><img src="https://github.com/user-attachments/assets/0c15a61a-bcbc-4daf-b7f8-07d2738c415b" width="96" alt="Codex"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://github.com/user-attachments/assets/8cc6bfd9-a236-4586-bf6f-c90cc3038f25" width="96" alt="DeepSeek Harness"></a>
+  <a href="https://www.workbuddy.cn/"><img src="https://github.com/user-attachments/assets/e934b9a6-c2b1-4cc9-8a14-860f04084a92" width="96" alt="WorkBuddy"></a>
+  <a href="https://antigravity.google/"><img src="https://github.com/user-attachments/assets/6c3d6ddb-b364-4d3c-86b7-ff796bd3527b" width="96" alt="Antigravity"></a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/title-dark.svg">
-    <img src="assets/title-light.svg" width="520" alt="Global College, Global Context">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/71a6a599-b4da-4677-8ded-9661856a79c1">
+    <img src="https://github.com/user-attachments/assets/3d98fae7-465b-49d2-bb3d-28cc46d8ba26" width="520" alt="Global College, Global Context">
   </picture>
 </p>
 
@@ -28,7 +28,7 @@
 
 所以我们把 GC 本科四年的 context 全部接给你的 agent，包括课程、教务、培养方案和海外项目。你只需要配置一次，从选课到毕业，所有 context 都会保存在你本地的一个文件夹里，不管你用哪个 agent 都可以读取。
 
-![动图：课程、教务、规则、海外项目、成绩、消息和同学经验汇进本地工作区，agent 汇总、核对、执行、检查，成果送回给你审批](assets/overview.gif)
+![动图：课程、教务、规则、海外项目、成绩、消息和同学经验汇进本地工作区，agent 汇总、核对、执行、检查，成果送回给你审批](https://github.com/user-attachments/assets/8b05ccb8-9b59-4e91-9943-9f8f96f7a60f)
 
 ## 接上之后，你可以直接问
 
@@ -51,9 +51,11 @@ https://github.com/user-attachments/assets/1e90ff61-a41f-491c-bcbf-82a0c7d57a04
 
 整个过程中需要你自己动手的只有一步：去 Canvas 的设置页面创建一个 token，然后贴进 agent 弹出来的网页里。设置页面的地址是：**https://oc.sjtu.edu.cn/profile/settings**
 
-[![配置六步：打开说帮我配置，点进 Canvas 设置页，创建访问许可证，复制 token，贴回来，直接问](assets/setup.jpg)](assets/setup.mp4)
+![配置六步：打开说帮我配置，点进 Canvas 设置页，创建访问许可证，复制 token，贴回来，直接问](https://github.com/user-attachments/assets/63782acb-0ef9-44d2-9d8c-e31696d9a9ec)
 
-剩下的步骤 agent 会自己完成，以后每个新学期的课也会自动接上，不需要重新配置。如果中间哪一步不确定，可以看[这段 50 秒的完整演示](assets/setup.mp4)。
+剩下的步骤 agent 会自己完成，以后每个新学期的课也会自动接上，不需要重新配置。如果中间哪一步不确定，可以看下面这段 50 秒的完整演示：
+
+https://github.com/user-attachments/assets/23d755e4-0bb6-4b57-a469-e90a511e248a
 
 ## 建议接上的 context
 
