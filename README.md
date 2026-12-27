@@ -1,8 +1,9 @@
 # Global College, Global Context
 
-**Agent 面对本科阶段的任务，瓶颈早就不是模型能力，而是任务 context。Context is everything.**
+**Context is everything you need for undergraduate tasks.**
+面对本科阶段要求清晰，答案明确的课程任务，限制你的agent输出质量的早已不是模型能力；而是你是否将所有context跟你的agent对齐。
 
-现在的模型写代码、读论文、做 PPT 都够用了。输出质量不高，往往是因为没人告诉它：老师的要求散在课堂上、课件里、作业里，还有群里刚发的那条消息。
+写代码、读论文、做 PPT 其实模型都能胜任，输出质量不高，往往是因为没人告诉它：老师的要求散在课堂上、课件里、作业里，还有群里刚发的那条消息。
 
 我们把 GC 本科四年的 context 全部接给你的 agent：课程、教务、培养方案、海外项目。接一次，从选课到毕业，所有 context 都在你本地的一个文件夹里，哪个 agent 都能读。
 
