@@ -3,6 +3,7 @@
 
   python3 tools/sync.py            # 更新一遍，改了什么记进 CHANGES.md
   python3 tools/sync.py --only courses,notices
+  python3 tools/sync.py --files on   # 把课件也下载到本地，以后每次同步自动补新的；off 是不下载
 
 只读，不删你的东西。取不到的那一项保留旧文件，并写明没取到。setup.py 配置完会自动运行一次。
 """
@@ -12,6 +13,7 @@ import argparse
 import datetime as dt
 import io
 import json
+import os
 import re
 import sys
 import tarfile
@@ -155,12 +157,28 @@ def slug(s: str) -> str:
     return re.sub(r"[^\w\u4e00-\u9fff]+", "-", s).strip("-")[:60].strip("-") or "untitled"
 
 
+BIG = 100 * 1024 * 1024
+VIDEO = re.compile(r"\.(mp4|mov|m4v|mkv|avi|wmv|flv|webm|mp3|m4a|wav)$", re.I)
+
+
+def safe(s: str) -> str:
+    """能在 Mac 和 Windows 上当文件名用，也出不了这个文件夹。"""
+    s = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", s).strip(" .") or "_"
+    stem, dot = os.path.splitext(s)
+    return ("_" if re.fullmatch(r"(?i)con|prn|aux|nul|com\d|lpt\d", stem) else "") + stem[:100].rstrip(" .") + dot[:12]
+
+
 class Sync:
-    def __init__(self, root: Path, gate: str):
+    def __init__(self, root: Path, gate: str, files: bool | None = None):
         self.root, self.gate, self.log, self.failed = root, gate, [], []
         self.memo = root / ".sync.json"
         self.old = json.loads(self.memo.read_text(encoding="utf-8")) if self.memo.exists() else {}
         self.new = json.loads(json.dumps(self.old))
+        self.queue, self.size = [], [0, 0]                         # 要下载的课件；能下载的一共几个、多大
+        if files is not None:
+            self.new["files"] = files
+            if self.old:                                           # 先记下选择，下载到一半断了，下次还会接着下
+                self.memo.write_text(json.dumps({**self.old, "files": files}, ensure_ascii=False), encoding="utf-8")
         self.today = f"{dt.datetime.now(SHANGHAI):%Y-%m-%d}"
 
     def api(self, path: str) -> list:
@@ -239,10 +257,44 @@ class Sync:
         def files():
             where = {f["id"]: re.sub(r"^course files/?", "", f["full_name"]) for f in self.api(f"courses/{cid}/folders?per_page=100")}
             rows = sorted(self.api(f"courses/{cid}/files?per_page=100"), key=lambda f: f.get("updated_at") or "", reverse=True)
-            self.put(f"{dest}/files.md", f"# {name}：文件清单\n\n{head}- 只有清单，要看哪个再下载，下载到这门课的 `canvas/files/`\n\n| 更新 | 文件夹 | 文件 | 下载 |\n|---|---|---|---|\n"
+            on, used = self.new.get("files"), set()
+            for f in rows:
+                if not f.get("url") or VIDEO.search(f["display_name"]) or (f.get("size") or 0) > BIG:
+                    continue
+                self.size[0] += 1
+                self.size[1] += f.get("size") or 0
+                spot = "/".join(safe(x) for x in [*filter(None, where.get(f.get("folder_id"), "").split("/")), f["display_name"]])
+                if spot.lower() in used:
+                    spot = f"{os.path.splitext(spot)[0]}-{f['id']}{os.path.splitext(spot)[1]}"
+                used.add(spot.lower())
+                if on:
+                    self.queue.append((code, f"{dest}/files/{spot}", f["url"], f.get("updated_at")))
+            note = "已经下载到这门课的 `canvas/files/`，文件夹和 Canvas 上一样。视频和超过 100 MB 的没下载" if on else ("只有清单" if on is False else "只有清单，还没问过用户要不要全部下载") + "。要看哪个再下载，下载到这门课的 `canvas/files/`"
+            self.put(f"{dest}/files.md", f"# {name}：文件清单\n\n{head}- {note}\n\n| 更新 | 文件夹 | 文件 | 下载 |\n|---|---|---|---|\n"
                      + "\n".join(f"| {when(f.get('updated_at'), False)} | {where.get(f.get('folder_id'), '')} | {f['display_name']} | {f['url']} |" for f in rows) + "\n")
         for what, work in (("作业", assignments), ("公告", announcements), ("评分", grading), ("文件", files)):
             self.tried(f"{code} {what}", work)
+
+    def fetch(self, code: str, rel: str, url: str, updated: str | None) -> None:
+        """老师更新过的，旧的改名留着，免得盖掉用户写在上面的笔记。"""
+        p = self.root / rel
+        stamp = dt.datetime.fromisoformat((updated or "2000-01-01T00:00:00Z").replace("Z", "+00:00")).timestamp()
+        got = self.new.setdefault("got", {})
+        if p.exists() and p.stat().st_mtime >= stamp - 2 and got.get(rel, updated) == updated:
+            got[rel] = updated
+            return
+        p.parent.mkdir(parents=True, exist_ok=True)
+        part = p.with_name(p.name + ".part")
+        with LOCAL.open(url, timeout=300) as r:
+            part.write_bytes(r.read())
+        os.utime(part, (stamp, stamp))
+        if p.exists():
+            p.replace(p.with_name(f"{p.stem}（旧版 {dt.datetime.fromtimestamp(p.stat().st_mtime, SHANGHAI):%Y-%m-%d}）{p.suffix}"))
+            self.log.append(f"{code} 课件更新：{p.name}")
+        elif self.old.get("got"):
+            self.log.append(f"{code} 新课件：{p.name}")
+        part.replace(p)
+        got[rel] = updated
 
     # ---------- 教务通知 ----------
     def notices(self, site: dict) -> None:
@@ -318,6 +370,8 @@ class Sync:
                 jobs.append(self.wiki)
         with ThreadPoolExecutor(8) as ex:
             list(ex.map(lambda f: f(), jobs))
+        with ThreadPoolExecutor(3) as ex:
+            list(ex.map(lambda q: self.tried(f"{q[0]} 课件 {q[1].rsplit('/', 1)[1]}", lambda: self.fetch(*q)), self.queue))
         first = not self.old
         self.new["time"] = f"{dt.datetime.now(SHANGHAI):%Y-%m-%d %H:%M}"
         self.memo.write_text(json.dumps(self.new, ensure_ascii=False), encoding="utf-8")
@@ -326,7 +380,14 @@ class Sync:
         was = log.read_text(encoding="utf-8").split("\n\n", 1)[1] if log.exists() else ""
         log.write_text(f"# 变化\n{clock(dt.datetime.now().astimezone().utcoffset())}\n## {self.new['time']}\n\n" + "\n".join(f"- {x}" for x in body) + "\n\n" + was[:60_000], encoding="utf-8")
         count = {d: sum(1 for _ in (self.root / d).rglob("*.md")) for d in ("courses", "notices", "policies", "programs", "wiki")}
-        return "\n".join([f"同步好了：教务通知 {max(0, count['notices'] - 1)} 条，学院规则 {count['policies']} 份，海外项目 {count['programs']} 份，同学经验 {count['wiki']} 篇"] + [f"- {x}" for x in body[:30]])
+        return "\n".join([f"同步好了：教务通知 {max(0, count['notices'] - 1)} 条，学院规则 {count['policies']} 份，海外项目 {count['programs']} 份，同学经验 {count['wiki']} 篇"] + self.told() + [f"- {x}" for x in body[:30]])
+
+    def told(self) -> list:
+        n, size = self.size[0], self.size[1] / 1024 / 1024
+        size = f"{size:.0f} MB" if size >= 1 else "不到 1 MB"
+        if not n or self.new.get("files") is False:
+            return []
+        return [f"课件：{n} 个，共 {size}，" + ("都在每门课的 `canvas/files/` 里" if self.new.get("files") else "现在只有清单。还没问过用户要不要下载到本地")]
 
 
 def main() -> None:
@@ -335,12 +396,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="把 context 收到本地")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--only", default="courses,notices,policies,programs,wiki", help="只更新哪几类，逗号隔开")
+    ap.add_argument("--files", choices=("on", "off"), help="要不要把课件下载到本地，选一次就行")
     a = ap.parse_args()
     memo = HOME / ("demo.json" if a.demo else "config.json")
     if not memo.exists():
         sys.exit("还没配置，先运行 tools/setup.py")
     conf = json.loads(memo.read_text(encoding="utf-8"))
-    print(Sync(Path(conf["folder"]), f"http://127.0.0.1:{conf['port']}").run(set(a.only.split(",")), a.demo))
+    print(Sync(Path(conf["folder"]), f"http://127.0.0.1:{conf['port']}", {"on": True, "off": False}.get(a.files)).run(set(a.only.split(",")), a.demo))
 
 
 if __name__ == "__main__":

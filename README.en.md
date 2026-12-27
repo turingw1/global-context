@@ -89,7 +89,7 @@ We recommend connecting at least the context below, which is already enough for 
 
 | Context | What it includes | How you get it |
 |---|---|---|
-| Courses | Assignments, announcements, slides, grading, lecture transcripts | Synced from Canvas automatically |
+| Courses | Assignments, announcements, slides, grading, lecture transcripts | Synced from Canvas automatically. The agent asks before downloading slides, and fetches transcripts when needed |
 | Academic affairs | Course selection, exams, capstone design, scholarships | Synced from Canvas notices automatically |
 | Degree | Degree requirements, majors, minors, Honor Code, academic calendar | Fetched from the GC website automatically |
 | Overseas | Dual degree, GDP, exchange, winter programs | Fetched from the GC website automatically |

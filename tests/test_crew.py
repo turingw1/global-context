@@ -296,6 +296,28 @@ class Crew(unittest.TestCase):
             self.assertIn("KITE2200J 新公告：Lab 3 提前一天交", again)
             self.assertNotIn(self.canvas.token, "".join(p.read_text(encoding="utf-8") for p in root.rglob("*") if p.is_file()))
 
+    def test_slides_are_downloaded_only_when_user_says_yes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, pdf = Path(d), Path(d) / "courses/KITE2200J/canvas/files/Labs/Lab 3 骨架受力.md"
+            go = lambda files=None: sync.Sync(root, self.url, files).run({"courses"}, demo=True)      # noqa: E731
+            note = lambda: (root / "courses/KITE2200J/canvas/files.md").read_text(encoding="utf-8")   # noqa: E731
+            self.assertIn("还没问过用户", go())
+            self.assertIn("还没问过用户", note())
+            self.assertNotIn("还没问过", go(False) + go() + note())                    # 说过不要，就不再问
+            self.assertFalse(pdf.exists())
+            self.assertNotIn("没取到：KITE", go(True))
+            self.assertIn("每种长度测两次", pdf.read_text(encoding="utf-8"))
+            pdf.write_text("我的笔记", encoding="utf-8")
+            self.assertIn("没有变化", go())                                           # 记住了选择，也不盖掉笔记
+            self.assertEqual(pdf.read_text(encoding="utf-8"), "我的笔记")
+            memo = json.loads((root / ".sync.json").read_text(encoding="utf-8"))
+            memo["got"] = {k: "2020-01-01T00:00:00Z" for k in memo["got"]}           # 相当于老师后来换了新版
+            (root / ".sync.json").write_text(json.dumps(memo), encoding="utf-8")
+            self.assertIn("KITE2200J 课件更新", go())
+            self.assertIn("每种长度测两次", pdf.read_text(encoding="utf-8"))
+            self.assertEqual([p.read_text(encoding="utf-8") for p in pdf.parent.glob("*旧版*")], ["我的笔记"])
+        self.assertEqual([sync.safe(x) for x in ("../a", "a/b:c?.pdf", "CON.txt", "讲义 1. ")], ["_a", "a_b_c_.pdf", "_CON.txt", "讲义 1"])
+
     def test_other_time_zone_is_told_once(self):
         self.assertEqual(sync.clock(dt.timedelta(hours=8)), "")
         line = sync.clock(dt.timedelta(hours=-8))

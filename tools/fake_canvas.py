@@ -195,7 +195,7 @@ class FakeCanvas:
         if what == "folders":
             return listed([{"id": i, "full_name": f"course files/{n}".rstrip("/")} for n, i in ids.items()])
         if what == "files":
-            stamp = iso(dt.datetime.now(CST) - dt.timedelta(days=6))
+            stamp = iso(dt.datetime.now(CST).replace(hour=0, minute=0, second=0, microsecond=0) - dt.timedelta(days=6))
             return listed([{"id": i, "folder_id": ids[d], "display_name": n, "size": len(t.encode()), "updated_at": stamp,
                             "url": f"{self.url}/files/{i}/download"} for i, d, n, t in rows])
         return self.send(h, 404, missing)
