@@ -145,6 +145,12 @@ def when(iso, week: bool = True) -> str:
     return f"{t:%Y-%m-%d}" + (f"（周{WEEK[t.weekday()]}）{t:%H:%M}" if week else "")
 
 
+def clock(here: dt.timedelta) -> str:
+    """电脑不在上海时区时，提醒 agent 截止要写两个时间。这一句不能有空行，下次同步靠空行分段。"""
+    gap = (here - dt.timedelta(hours=8)).total_seconds() / 3600
+    return f"**这台电脑不在上海时区，现在比上海{'早' if gap > 0 else '晚'} {abs(gap):g} 小时。告诉我截止时，每条都写两个时间：上海时间和本机时间。**\n" if gap else ""
+
+
 def slug(s: str) -> str:
     return re.sub(r"[^\w\u4e00-\u9fff]+", "-", s).strip("-")[:60].strip("-") or "untitled"
 
@@ -318,7 +324,7 @@ class Sync:
         body = (["第一次同步，之后有变化会记在这里"] if first else sorted(self.log) or ["没有变化"]) + [f"没取到：{x}。" + ("" if first else "旧文件还在，") + "不代表没有内容" for x in sorted(self.failed)]
         log = self.root / "CHANGES.md"
         was = log.read_text(encoding="utf-8").split("\n\n", 1)[1] if log.exists() else ""
-        log.write_text(f"# 变化\n\n## {self.new['time']}\n\n" + "\n".join(f"- {x}" for x in body) + "\n\n" + was[:60_000], encoding="utf-8")
+        log.write_text(f"# 变化\n{clock(dt.datetime.now().astimezone().utcoffset())}\n## {self.new['time']}\n\n" + "\n".join(f"- {x}" for x in body) + "\n\n" + was[:60_000], encoding="utf-8")
         count = {d: sum(1 for _ in (self.root / d).rglob("*.md")) for d in ("courses", "notices", "policies", "programs", "wiki")}
         return "\n".join([f"同步好了：教务通知 {max(0, count['notices'] - 1)} 条，学院规则 {count['policies']} 份，海外项目 {count['programs']} 份，同学经验 {count['wiki']} 篇"] + [f"- {x}" for x in body[:30]])
 

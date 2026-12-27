@@ -296,6 +296,16 @@ class Crew(unittest.TestCase):
             self.assertIn("KITE2200J 新公告：Lab 3 提前一天交", again)
             self.assertNotIn(self.canvas.token, "".join(p.read_text(encoding="utf-8") for p in root.rglob("*") if p.is_file()))
 
+    def test_other_time_zone_is_told_once(self):
+        self.assertEqual(sync.clock(dt.timedelta(hours=8)), "")
+        line = sync.clock(dt.timedelta(hours=-8))
+        self.assertIn("比上海晚 16 小时", line)
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(sync, "clock", return_value=line):
+            for _ in range(2):
+                sync.Sync(Path(d), self.url).run({"courses"}, demo=True)
+            text = (Path(d) / "CHANGES.md").read_text(encoding="utf-8")
+        self.assertEqual((text.count("比上海晚"), text.count("\n## ")), (1, 2))      # 提醒只留一句，两次记录都在
+
     def test_new_course_is_picked_up_and_deleted_one_stays_gone(self):
         import fake_canvas
         with tempfile.TemporaryDirectory() as d:
