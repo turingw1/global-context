@@ -12,18 +12,25 @@
 
 先看一眼环境：要 Python 3.9 以上，不用装别的包；取课堂回放要有 Chrome（Windows 上用自带的 Edge 也行）。
 
-Windows 上把下面命令里的 `python3` 换成 `py`，没有 `py` 就用 `python`。打印出来的中文是乱码的话，去看工作文件夹里的 `SETUP.md`，内容一样。
+告诉用户："等下会弹出一个网页，照着去 Canvas 拿一个密钥，贴进那个网页就行。不要发给我。" 然后在这个项目的文件夹里运行，命令可以直接用：
 
-再告诉用户："等下会弹出一个网页，照着去 Canvas 拿一个密钥，贴进那个网页就行。不要发给我。" 然后运行：
+Mac：
 
 ```bash
 python3 tools/setup.py ~/GC
 ```
 
-- 用户想放别的位置，就换掉 `~/GC`。只想先看看，就用 `python3 tools/setup.py ~/gc-demo --demo`：不弹网页，也不用贴密钥，跳过上面那句话，后面第 3、4、5 步照做，路径换成 `~/gc-demo`。
+Windows：
+
+```powershell
+py tools/setup.py ~/GC
+```
+
+- 用户想放别的位置，就换掉 `~/GC`。只想先看看，就用 `python3 tools/setup.py ~/gc-demo --demo`（Windows：`py tools/setup.py ~/gc-demo --demo`）：不弹网页，也不用贴密钥，跳过上面那句话，后面第 3、4、5 步照做，路径换成 `~/gc-demo`。
 - 退出码 2：还在等用户。等他说贴好了，再运行同一条命令。
 - 退出码 1：照打印出来的原因处理一次；还不行，把原话告诉用户，不要反复试。
-- 你的环境不让启动后台程序或打开网页，就请用户在自己的终端里运行这条命令。
+- 你的环境不让启动后台程序或打开网页，就请用户在自己的终端里运行。把命令写完整发给他，`tools/setup.py` 换成完整路径，让他复制就能用。
+- Windows 上没有 `py` 就用 `python`。打印出来的中文是乱码的话，去看工作文件夹里的 `SETUP.md`，内容一样。
 
 ## 3. 报告一次
 
@@ -44,7 +51,7 @@ python3 tools/setup.py ~/GC
 - 新学期的课会自动接上，不用重新配，也不用再拿密钥。
 - 不想管的课，把 `courses/` 里那个文件夹删掉就行，以后不会再建。
 - 不想把密钥存进系统：命令后面加 `--no-save`，每次重启电脑要再贴。
-- 关掉通道：`python3 tools/setup.py --stop`。连存下的密钥一起删：`--forget`。
+- 关掉通道：`python3 tools/setup.py --stop`（Windows：`py tools/setup.py --stop`）。连存下的密钥一起删：把 `--stop` 换成 `--forget`。
 
 ## 规矩
 
