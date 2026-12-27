@@ -15,7 +15,10 @@
 
 <p align="center"><strong>Context is everything you need for undergraduate tasks.</strong></p>
 
+<p align="center"><b>中文</b> | <a href="README.en.md">English</a></p>
+
 <p align="center">
+  <a href="#quick-start">Quick Start</a> ·
   <a href="#接上之后你可以直接问">可以问什么</a> ·
   <a href="#如何配置">如何配置</a> ·
   <a href="#建议接上的-context">建议接上的 context</a> ·
@@ -29,6 +32,23 @@
 所以我们把 GC 本科四年的 context 全部接给你的 agent，包括课程、教务、培养方案和海外项目。你只需要配置一次，从选课到毕业，所有 context 都会保存在你本地的一个文件夹里，不管你用哪个 agent 都可以读取。
 
 ![动图：课程、教务、规则、海外项目、成绩、消息和同学经验汇进本地工作区，agent 汇总、核对、执行、检查，成果送回给你审批](https://github.com/user-attachments/assets/8b05ccb8-9b59-4e91-9943-9f8f96f7a60f)
+
+## Quick Start
+
+**交给 agent 配置（推荐）**：把下面这句话发给 Claude、Codex 或者你平时习惯用的 agent，它会自己下载并完成配置。
+
+```text
+帮我下载 https://github.com/turingw1/global-context ，然后按照里面的 AGENTS.md 完成配置。
+```
+
+**自己运行一条命令**：在 Mac 的终端里运行，需要提前装好 Git 和 Python 3.9 以上的版本。
+
+```bash
+git clone https://github.com/turingw1/global-context && \
+  python3 global-context/tools/setup.py --wait 600
+```
+
+两种方式都会弹出一个网页，你按照上面的提示去 Canvas 创建一个 token 贴进去就可以了。配置完成之后，用你的 agent 打开 `~/GC/manager` 这个文件夹，就可以直接开始问。
 
 ## 接上之后，你可以直接问
 
@@ -47,7 +67,7 @@ https://github.com/user-attachments/assets/1e90ff61-a41f-491c-bcbf-82a0c7d57a04
 
 ## 如何配置
 
-下载这个仓库，用 Claude、Codex 或者你平时习惯用的 agent 打开，然后跟它说一句 **“帮我配置”** 就可以了。
+如果你已经把这个仓库下载下来了，也可以直接用 agent 打开它，然后说一句 **“帮我配置”** 就可以了。
 
 整个过程中需要你自己动手的只有一步：去 Canvas 的设置页面创建一个 token，然后贴进 agent 弹出来的网页里。设置页面的地址是：**https://oc.sjtu.edu.cn/profile/settings**
 
