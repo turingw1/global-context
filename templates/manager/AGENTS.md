@@ -11,6 +11,7 @@
 2. `ROSTER.md`：哪门课归哪个会话、在哪台电脑上。
 3. `../courses/` 里每门课的 `HANDOFF.md` 和 `GROUP.md`：做到哪了，卡在谁，本课已经定了什么，群里最近说了什么。
 4. 每门课的 `canvas/assignments.md` 和 `canvas/announcements.md`，注意事项看 `../CANVAS.md`。再看 `../notices/index.md`，只挑和我现在阶段有关的。
+5. `ROSTER.md` 里写着不在这台电脑的课，本地没有上面这些文件。照 `../CANVAS.md` 直接查它的作业和公告，一样列进表里，不要漏掉。
 
 第 1、3 步里已经定了的事，**不要再列成待办**。可以在最后用一行写"按你之前说的，没列：……"。
 

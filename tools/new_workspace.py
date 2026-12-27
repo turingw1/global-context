@@ -23,6 +23,11 @@ PYTHON = "python3" if os.name != "nt" else "py" if shutil.which("py") else "pyth
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 
 
+def day(ago: int = 0) -> str:
+    """学校当地的日期。电脑可能在别的时区。"""
+    return (dt.datetime.now(dt.timezone(dt.timedelta(hours=8))) - dt.timedelta(days=ago)).strftime("%Y-%m-%d")
+
+
 def is_notices(c: dict) -> bool:
     """学院给本科生发通知的站点，混在课程列表里，但不是课。"""
     return (c.get("name") or "").strip().lower() == "undergraduate students"
@@ -66,7 +71,7 @@ def build(root: Path, found: list[dict], gate: str, site: dict | None = None, wh
     guess = "\n".join(f"- {k}：{v}" for k, v in (who or {}).items()) or "- 没推出来"
     for name in ("CANVAS.md", "SOURCES.md", "PROFILE.md"):
         text = (TEMPLATES / name).read_text(encoding="utf-8").replace("http://127.0.0.1:8787", gate)
-        for k, v in (("setup", tool), ("sync", tool.replace("setup.py", "sync.py")), ("notices", site["id"] if site else "没找到"), ("guess", guess), ("today", dt.date.today().isoformat())):
+        for k, v in (("setup", tool), ("sync", tool.replace("setup.py", "sync.py")), ("notices", site["id"] if site else "没找到"), ("guess", guess), ("today", day())):
             text = text.replace("{{%s}}" % k, str(v))
         put(root / name, text)
     for t in (TEMPLATES / "folders").iterdir():          # records、inbox、wiki 各放一页说明
@@ -97,9 +102,6 @@ def build(root: Path, found: list[dict], gate: str, site: dict | None = None, wh
 
 def seed_demo(root: Path) -> None:
     """放几条编好的记录，演示交接：已经定的事、别的电脑上的课、还没做完的作业。"""
-    def day(n):
-        return (dt.date.today() - dt.timedelta(days=n)).isoformat()
-
     m = root / "manager"
     with open(m / "DECISIONS.md", "a", encoding="utf-8") as f:
         f.write(f"- {day(6)}：「期末观测计划等老师发了题目再说，先别提醒我」\n"
