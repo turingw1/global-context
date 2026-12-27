@@ -40,16 +40,17 @@ PAGES = [
     ("policies", "major-cs", "计算机科学与技术专业", UG + "degrees-programs/computer-science-and-technology/", "entry-content"),
     ("policies", "major-ds", "数据科学与大数据技术专业", UG + "degrees-programs/data-science-and-big-data-technology/", "entry-content"),
     ("policies", "minors", "辅修", UG + "minors/", "entry-content"),
+    ("policies", "courses", "课程目录（学分、先修要求和开课学期点进每门课的链接看）", GC + "/academics/courses/courses-by-number/", "entry-content"),
     ("policies", "honor-code", "Honor Code（诚信守则，常说的 HC）", GC + "/academics/academic-integrity/honor-code/", "entry-content"),
     ("policies", "honor-council", "Honor Council", GC + "/academics/academic-integrity/honor-council/", "entry-content"),
     ("policies", "calendar", "校历", GC + "/academic-calendar/", "entry-content"),
-    ("programs", "dual-degree", "双学位", IPO + "1021", "ala-section"),
-    ("programs", "gdp-master", "GDP（海外硕士衔接）", IPO + "1022", "ala-section"),
-    ("programs", "gdp-phd", "GDP（海外博士衔接）", IPO + "1152", "ala-section"),
-    ("programs", "exchange", "交换", IPO + "1027", "ala-section"),
-    ("programs", "winter-domestic", "国内冬季项目", IPO + "1025", "ala-section"),
-    ("programs", "winter-global", "海外冬季项目", IPO + "1026", "ala-section"),
-    ("programs", "credit-transfer", "学分转换", IPO + "1018", "ala-section"),
+    ("programs", "dual-degree", "双学位", IPO + "1021", "ala-section program-container"),
+    ("programs", "gdp-master", "GDP（海外硕士衔接）", IPO + "1022", "ala-section program-container"),
+    ("programs", "gdp-phd", "GDP（海外博士衔接）", IPO + "1152", "ala-section program-container"),
+    ("programs", "exchange", "交换", IPO + "1027", "ala-section program-container"),
+    ("programs", "winter-domestic", "国内冬季项目", IPO + "1025", "ala-section program-container"),
+    ("programs", "winter-global", "海外冬季项目", IPO + "1026", "ala-section program-container"),
+    ("programs", "credit-transfer", "学分转换", IPO + "1018", "ala-section program-container"),
 ]
 WIKI = {"dd-wiki": "GC-Advising-Center/DD-Wiki", "survive-umji": "SurviveUMJI/SurviveUMJIManual"}
 # 按标题分类，从上往下第一个对上的算
@@ -61,13 +62,13 @@ KINDS = [("海外", r"\bGDP\b|dual.?degree|\bDD\b|exchange|IPO|abroad|overseas|�
 
 
 class Text(HTMLParser):
-    """网页转成好读的文字：保留标题、列表、表格和链接。region 是正文区块的 class，空的就全要。"""
+    """网页转成好读的文字：保留标题、列表、表格和链接。region 是正文区块的 class，可以写几个，空的就全要。"""
     ASIDE = {"menulist", "et_pb_column_1_4"}      # 学院网页左边那一栏菜单
     BLOCK = {"p", "div", "br", "tr", "table", "ul", "ol", "section", "h1", "h2", "h3", "h4", "h5", "h6", "li"}
 
     def __init__(self, base: str = "", region: str = ""):
         super().__init__(convert_charrefs=True)
-        self.base, self.region, self.depth, self.skip, self.out, self.href = base, region, 0 if region else 1, 0, [], []
+        self.base, self.region, self.depth, self.skip, self.out, self.href = base, set(region.split()), 0 if region else 1, 0, [], []
         self.aside, self.inside, self.cell = "", 0, 0
 
     def handle_starttag(self, tag, attrs):
@@ -83,7 +84,7 @@ class Text(HTMLParser):
         if self.region and tag == "div":
             if self.depth:
                 self.depth += 1
-            elif self.region in names:
+            elif self.region & names:
                 self.depth = 1
         if not self.depth or self.skip:
             return
@@ -300,7 +301,7 @@ class Sync:
     def notices(self, site: dict) -> None:
         def work():
             today = dt.datetime.now(SHANGHAI).date()
-            rows = self.api(f"announcements?context_codes[]=course_{site['id']}&start_date={today - dt.timedelta(days=365)}&end_date={today + dt.timedelta(days=2)}&per_page=100")
+            rows = self.api(f"announcements?context_codes[]=course_{site['id']}&start_date={today - dt.timedelta(days=550)}&end_date={today + dt.timedelta(days=2)}&per_page=100")
             index = []
             for a in sorted((a for a in rows if a.get("posted_at")), key=lambda a: a["posted_at"], reverse=True):      # 没有发布时间的还没发出来
                 day, kind = when(a["posted_at"], False), next((k for k, r in KINDS if re.search(r, a["title"], re.I)), "其他")
@@ -310,7 +311,7 @@ class Sync:
                     self.log.append(f"教务通知{'更新' if got == '改' else ''}（{kind}）：{a['title']}")
                 index.append((kind, day, a["title"], name))
             order = ["选课", "考试", "海外", "奖学金", "科研", "毕业", "助教", "其他"]
-            self.put("notices/index.md", f"# 教务通知目录\n\n- 出处：Canvas「{site.get('name')}」站点（{site['id']}）\n- 抓取：{self.today}\n- 范围：近一年，{len(index)} 条。分类是按标题自动分的，可能不准\n"
+            self.put("notices/index.md", f"# 教务通知目录\n\n- 出处：Canvas「{site.get('name')}」站点（{site['id']}）\n- 抓取：{self.today}\n- 范围：近一年半，查得到上一届的申请通知，{len(index)} 条。分类是按标题自动分的，可能不准\n"
                      + "".join(f"\n## {k}\n\n" + "\n".join(f"- {d} [{t}]({n})" for kk, d, t, n in index if kk == k) + "\n" for k in order if any(i[0] == k for i in index)))
         self.tried("教务通知", work)
 
@@ -325,11 +326,25 @@ class Sync:
             body = plain(html, url, region)
             if len(body) < 80:
                 raise ValueError("没读到正文")
+            body = re.sub(r"\]\((https://gc\.sjtu\.edu\.cn/[^\s)]+\.xlsx?)\)", lambda m: m.group(0) + self.sheet(folder, m.group(1)), body)
             m = re.search(r'article:modified_time" content="(\d{4}-\d\d-\d\d)', html)
             got = self.put(f"{folder}/{name}.md", f"# {title}\n\n- 出处：{url}\n- 页面更新：{m.group(1) if m else '页面没写'}\n- 抓取：{self.today}\n- 适用哪一级：看正文，没写就说明没写\n\n{body}\n")
             if got == "改":
                 self.log.append(f"学院官网改了：{title}")
         self.tried(title, work)
+
+    def sheet(self, folder: str, url: str) -> str:
+        """网页上挂的表格（各年级的学业进度核对表）也存一份。取不到就只留链接。"""
+        p = self.root / folder / "files" / safe(url.rsplit("/", 1)[1])
+        try:
+            if not p.exists():
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
+                    data = r.read()
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(data)
+            return f"，已存到 `files/{p.name}`"
+        except OSError:
+            return ""
 
     def wiki(self) -> None:
         for name, repo in WIKI.items():
@@ -402,7 +417,12 @@ def main() -> None:
     if not memo.exists():
         sys.exit("还没配置，先运行 tools/setup.py")
     conf = json.loads(memo.read_text(encoding="utf-8"))
-    print(Sync(Path(conf["folder"]), f"http://127.0.0.1:{conf['port']}", {"on": True, "off": False}.get(a.files)).run(set(a.only.split(",")), a.demo))
+    text = Sync(Path(conf["folder"]), f"http://127.0.0.1:{conf['port']}", {"on": True, "off": False}.get(a.files)).run(set(a.only.split(",")), a.demo)
+    note = Path(conf["folder"]) / "SETUP.md"
+    if a.files and note.exists():                    # 用户选过了，自检记录里那句"还没问过"就不对了
+        now = next((x for x in text.splitlines() if x.startswith("课件：")), "课件：只有清单，用户选了不下载")
+        note.write_text(re.sub(r"(?m)^课件：.*$", lambda _: now, note.read_text(encoding="utf-8")), encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":

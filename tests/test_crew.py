@@ -366,6 +366,11 @@ class Crew(unittest.TestCase):
         self.assertEqual(sync.plain(html, "https://gc.example/p/", "entry-content"),
                          "### 毕业要求\n\n- 总学分 140\n\n| 数学 | 16 学分\n\n| 物理 | 8\n\n[2023 级进度表](https://gc.example/f.xls)")
 
+    def test_page_text_takes_every_region(self):
+        html = '<div class="list"><p>密大</p></div><div class="ad">广告</div><div class="more" style="display:none;"><div><p>大二秋季申请</p></div></div>'
+        self.assertEqual(sync.plain(html, "", "list more").split(), ["密大", "大二秋季申请"])      # 学校详情平时是折叠的，也要收
+        self.assertTrue(all(len(p) == 5 for p in sync.PAGES))
+
     def test_check_says_what_failed(self):
         self.canvas.listing = unittest.mock.Mock(side_effect=lectures.LectureError("学校网络慢"))
         ok, why = setup.check_lectures(self.url, [{"id": 101, "name": "茶"}])

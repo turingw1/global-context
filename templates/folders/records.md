@@ -6,6 +6,6 @@
 |---|---|
 | 成绩、已修学分 | https://i.sjtu.edu.cn |
 | 选了哪些课 | https://coursesel.gc.sjtu.edu.cn |
-| 学业进度 | 学院的查询系统 https://degree.gc.sjtu.edu.cn ；`../policies/degree-requirements.md` 里也有各年级的空表 |
+| 学业进度 | 学院的查询系统 https://degree.gc.sjtu.edu.cn ；各年级的空表在 `../policies/files/` |
 
 文件名写上日期，比如 `2026-12-25-成绩.pdf`。你引用时写明是哪天的，超过一个月就提醒我更新。
