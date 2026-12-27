@@ -251,10 +251,10 @@ def main() -> int:
     lines, who, active, site = inspect(gate, s, folder)
     fresh = not (folder / "PROFILE.md").exists()
     nw.build(folder, active, gate, site=site, who=who, demo=a.demo)
-    if a.demo and fresh:
-        nw.seed_demo(folder)
     print("开始同步，第一次大约一分钟。", flush=True)
     done = sync.Sync(folder, gate).run({"courses", "notices", "policies", "programs", "wiki"}, a.demo)
+    if a.demo and fresh:
+        nw.seed_demo(folder)                        # 放在同步后面，不然删掉的那门课会被当成新课加回来
     text = report(lines, who, folder, fresh, a.demo) + "\n\n" + done
     (folder / "SETUP.md").write_text(f"# 上次自检：{dt.datetime.now(SHANGHAI):%Y-%m-%d %H:%M}（上海时间）\n\n{text}\n", encoding="utf-8")
     print(text)

@@ -297,6 +297,16 @@ class Crew(unittest.TestCase):
             self.assertFalse((root / "courses" / "STAR3050J").exists())
             self.assertEqual((mine / "HANDOFF.md").read_text(encoding="utf-8"), "我写的")
 
+    def test_demo_lists_each_course_once(self):
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(setup, "HOME", Path(d) / "conf"), \
+                unittest.mock.patch.object(setup, "start", return_value={}), unittest.mock.patch.object(setup, "status", return_value={"state": "ready", "demo": True}), \
+                unittest.mock.patch("sys.argv", ["setup.py", d + "/gc-demo", "--demo", "--port", self.url.rsplit(":", 1)[1]]), unittest.mock.patch("builtins.print"):
+            self.assertEqual(setup.main(), 0)
+            sync.Sync(Path(d).resolve() / "gc-demo", self.url).run({"courses"}, demo=True)
+            roster = (Path(d) / "gc-demo" / "manager" / "ROSTER.md").read_text(encoding="utf-8")
+            self.assertEqual(roster.count("STAR3050J"), 1)
+            self.assertIn("不在这台", roster)
+
     def test_page_text_keeps_structure(self):
         html = ('<div class="nav"><a href="/x">菜单</a></div><div class="a entry-content b"><div class="et_pb_column_1_4 x"><div>左边</div><ul><li>栏目</li></ul></div><h2>毕业要求</h2><div><ul><li>总学分 <b>140</b></li></ul></div>'
                 '<table><tr><td><p>数学</p></td><td><p>16</p><p>学分</p></td></tr><tr><td>物理</td><td>8</td></tr></table><a href="/f.xls">2023 级进度表</a><script>no()</script></div><div>页脚</div>')

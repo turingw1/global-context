@@ -12,6 +12,7 @@ import argparse
 import datetime as dt
 import json
 import re
+import shutil
 import sys
 import urllib.error
 import urllib.request
@@ -106,9 +107,7 @@ def seed_demo(root: Path) -> None:
                      ("| STAR3050J 观星基础 | `../courses/STAR3050J` | 这台 | 还没开 |", "| STAR3050J 观星基础 | 不在这台 | 宿舍台式机 | 观星 |")):
         roster = roster.replace(old, new)
     (m / "ROSTER.md").write_text(roster, encoding="utf-8")
-    for f in (root / "courses" / "STAR3050J").iterdir():                 # 刚由 build 建的，这门课演示"在另一台电脑上"
-        f.unlink()
-    (root / "courses" / "STAR3050J").rmdir()
+    shutil.rmtree(root / "courses" / "STAR3050J")                        # 刚建的试用课程，这门课演示"在另一台电脑上"
     (root / "courses" / "TEA1010J" / "HANDOFF.md").write_text(f"""# 交接：茶叶科学导论
 
 更新于：{day(1)}
