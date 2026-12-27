@@ -324,7 +324,8 @@ class Sync:
 
 
 def main() -> None:
-    from setup import HOME
+    from setup import HOME, readable
+    readable()
     ap = argparse.ArgumentParser(description="把 context 收到本地")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--only", default="courses,notices,policies,programs,wiki", help="只更新哪几类，逗号隔开")

@@ -1,6 +1,6 @@
-"""把 Canvas 密钥存进系统钥匙串：macOS 用"钥匙串"，Linux 用 secret-tool。别的系统暂时不存，每次重开要再贴一次。
+"""把 Canvas 密钥存进系统：macOS 用"钥匙串"，Windows 用"凭据管理器"，Linux 用 secret-tool。别的系统不存，每次重开要再贴一次。
 
-密钥只从标准输入递给系统工具，不出现在命令行参数里，也不写文件。
+密钥只从标准输入或系统接口递过去，不出现在命令行参数里，也不写文件。
 """
 from __future__ import annotations
 
@@ -20,7 +20,35 @@ def _run(cmd: list, text: str = "") -> tuple:
         return 1, ""
 
 
+def _vault(do: str, host: str, key: str = "") -> str | bool:
+    """Windows 凭据管理器。do 是 write、read、delete。"""
+    import ctypes
+    from ctypes import wintypes as w
+
+    class Credential(ctypes.Structure):
+        _fields_ = [("Flags", w.DWORD), ("Type", w.DWORD), ("TargetName", w.LPWSTR), ("Comment", w.LPWSTR), ("LastWritten", w.FILETIME),
+                    ("Size", w.DWORD), ("Blob", ctypes.c_void_p), ("Persist", w.DWORD), ("AttributeCount", w.DWORD),
+                    ("Attributes", ctypes.c_void_p), ("TargetAlias", w.LPWSTR), ("UserName", w.LPWSTR)]
+
+    api, name, generic, this_pc = ctypes.WinDLL("advapi32", use_last_error=True), f"{NAME}:{host}", 1, 2
+    if do == "write":
+        raw = ctypes.create_string_buffer(key.encode())
+        c = Credential(Type=generic, TargetName=name, Size=len(key.encode()), Blob=ctypes.cast(raw, ctypes.c_void_p), Persist=this_pc, UserName=host)
+        return bool(api.CredWriteW(ctypes.byref(c), 0))
+    if do == "delete":
+        return bool(api.CredDeleteW(name, generic, 0))
+    got = ctypes.POINTER(Credential)()
+    if not api.CredReadW(name, generic, 0, ctypes.byref(got)):
+        return ""
+    try:
+        return ctypes.string_at(got.contents.Blob, got.contents.Size).decode()
+    finally:
+        api.CredFree(got)
+
+
 def kind() -> str:
+    if sys.platform == "win32":
+        return "windows"
     if sys.platform == "darwin" and shutil.which("security"):
         return "mac"
     return "linux" if sys.platform.startswith("linux") and shutil.which("secret-tool") else ""
@@ -31,12 +59,16 @@ def save(host: str, key: str) -> bool:
         return False
     if kind() == "mac":
         _run(["security", "-i"], f'add-generic-password -U -a "{host}" -s "{NAME}" -w "{key}"\n')
+    elif kind() == "windows":
+        _vault("write", host, key)
     elif kind() == "linux":
         _run(["secret-tool", "store", "--label=Global Context", "service", NAME, "host", host], key)
     return load(host) == key
 
 
 def load(host: str) -> str:
+    if kind() == "windows":
+        return _vault("read", host)
     if kind() == "mac":
         code, out = _run(["security", "find-generic-password", "-a", host, "-s", NAME, "-w"])
     elif kind() == "linux":
@@ -47,6 +79,8 @@ def load(host: str) -> str:
 
 
 def forget(host: str) -> bool:
+    if kind() == "windows":
+        return _vault("delete", host)
     if kind() == "mac":
         return _run(["security", "delete-generic-password", "-a", host, "-s", NAME])[0] == 0
     if kind() == "linux":

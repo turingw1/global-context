@@ -41,11 +41,17 @@ So we connect the context of all four undergraduate years at SJTU Global College
 Download https://github.com/turingw1/global-context and follow its AGENTS.md to set it up.
 ```
 
-**Or run one command yourself.** Run it in the terminal on a Mac with Git and Python 3.9 or later installed.
+**Or run one command yourself.** You need Git and Python 3.9 or later. On a Mac, run this in the terminal:
 
 ```bash
 git clone https://github.com/turingw1/global-context && \
   python3 global-context/tools/setup.py --wait 600
+```
+
+On Windows, run this in PowerShell:
+
+```powershell
+git clone https://github.com/turingw1/global-context; py global-context/tools/setup.py --wait 600
 ```
 
 Either way, a web page will open. Follow the instructions on it to create a Canvas token and paste it in. When the setup is done, open the `~/GC/manager` folder with your agent and start asking.

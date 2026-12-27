@@ -110,9 +110,11 @@ class FakeCanvas:
         }.get(cid, [])
 
     def announcements(self, cid: int) -> list[dict]:
+        today = dt.datetime.now(CST).replace(hour=0, minute=0, second=0, microsecond=0)      # 发布时间固定，再同步时才不会当成新公告
+
         def a(title, text, ago):
             return {"id": abs(hash((cid, title))) % 10**6, "title": title, "message": f"<p>{text}</p>", "context_code": f"course_{cid}",
-                    "html_url": f"{self.url}/courses/{cid}/announcements", "posted_at": iso(dt.datetime.now(CST) - dt.timedelta(days=ago))}
+                    "html_url": f"{self.url}/courses/{cid}/announcements", "posted_at": iso(today - dt.timedelta(days=ago))}
         rows = {
             101: [a("HW2 要用同一种茶", "三组水温要用同一种茶，不然没法比较。", 2)],
             102: [a("Lab 3 改成每种长度测三次", "原来写的是两次，改成三次。文件里的说明我来不及改，以这条公告为准。", 1),

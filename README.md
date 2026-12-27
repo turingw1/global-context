@@ -41,11 +41,17 @@
 帮我下载 https://github.com/turingw1/global-context ，然后按照里面的 AGENTS.md 完成配置。
 ```
 
-**自己运行一条命令**：在 Mac 的终端里运行，需要提前装好 Git 和 Python 3.9 以上的版本。
+**自己运行一条命令**：需要提前装好 Git 和 Python 3.9 以上的版本。Mac 在终端里运行：
 
 ```bash
 git clone https://github.com/turingw1/global-context && \
   python3 global-context/tools/setup.py --wait 600
+```
+
+Windows 在 PowerShell 里运行：
+
+```powershell
+git clone https://github.com/turingw1/global-context; py global-context/tools/setup.py --wait 600
 ```
 
 两种方式都会弹出一个网页，你按照上面的提示去 Canvas 创建一个 token 贴进去就可以了。配置完成之后，用你的 agent 打开 `~/GC/manager` 这个文件夹，就可以直接开始问。

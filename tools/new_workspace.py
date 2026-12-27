@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import sys
@@ -18,6 +19,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+PYTHON = "python3" if os.name != "nt" else "py" if shutil.which("py") else "python"      # Windows 上的 python3 常常只是微软商店的空壳
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 
 
@@ -60,7 +62,7 @@ def put(path: Path, text: str) -> bool:
 def build(root: Path, found: list[dict], gate: str, site: dict | None = None, who: dict | None = None, demo: bool = False) -> list[str]:
     site = site or next((c for c in found if is_notices(c)), None)
     found = [c for c in found if not is_notices(c)]
-    tool = f'python3 "{Path(__file__).resolve().parent / "setup.py"}"' + (" --demo" if demo else "")
+    tool = f'{PYTHON} "{Path(__file__).resolve().parent / "setup.py"}"' + (" --demo" if demo else "")
     guess = "\n".join(f"- {k}：{v}" for k, v in (who or {}).items()) or "- 没推出来"
     for name in ("CANVAS.md", "SOURCES.md", "PROFILE.md"):
         text = (TEMPLATES / name).read_text(encoding="utf-8").replace("http://127.0.0.1:8787", gate)

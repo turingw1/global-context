@@ -203,7 +203,15 @@ def report(lines: list, who: dict, folder: Path, fresh: bool, demo: bool) -> str
     return "\n".join(out)
 
 
+def readable() -> None:
+    """输出给 agent 看时用 UTF-8。Windows 默认用 GBK，中文会乱码，遇到生僻字还会出错。"""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(errors="replace", **({} if s.isatty() else {"encoding": "utf-8"}))
+
+
 def main() -> int:
+    readable()
     ap = argparse.ArgumentParser(description="配置一次，以后一直能用")
     ap.add_argument("folder", nargs="?", help="工作文件夹，第一次默认 ~/GC")
     ap.add_argument("--canvas", metavar="地址", help="默认 https://oc.sjtu.edu.cn")

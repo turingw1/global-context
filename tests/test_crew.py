@@ -1,6 +1,7 @@
 """只用标准库：python3 -m unittest discover tests"""
 import datetime as dt
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -13,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import gate                         # noqa: E402
+import keystore                     # noqa: E402
 import lectures                     # noqa: E402
 import new_workspace as nw          # noqa: E402
 import setup                        # noqa: E402
@@ -129,6 +131,25 @@ class Crew(unittest.TestCase):
         self.assertEqual(opened, [secret, secret])                          # 同一门课只开一次
         self.assertIn("你好", out)
         self.assertNotIn("SECRET", out)
+
+    def test_real_browser_answers_through_pipe(self):
+        try:
+            lectures.find_chrome()
+        except lectures.LectureError:
+            self.skipTest("没装 Chrome")
+        c = lectures.Chrome()
+        try:
+            self.assertEqual(c.js("'中文' + (1 + 1)"), "中文2")
+        finally:
+            c.close()
+
+    @unittest.skipUnless(sys.platform == "win32" and "SSH_CONNECTION" not in os.environ, "只在 Windows 桌面上测凭据管理器，远程登录的会话用不了它")
+    def test_windows_keeps_key(self):
+        host = "test.global-context.invalid"
+        self.assertTrue(keystore.save(host, "demo~KEY-1"))
+        self.assertEqual(keystore.load(host), "demo~KEY-1")
+        self.assertTrue(keystore.forget(host))
+        self.assertEqual(keystore.load(host), "")
 
     def test_errors_pass_through(self):
         self.assertEqual(call(self.url + "/api/v1/courses/104/assignments")[0], 500)

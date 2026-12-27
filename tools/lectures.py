@@ -20,7 +20,9 @@ from pathlib import Path
 HOST = "v.sjtu.edu.cn"
 API = "/jy-application-resourcemanage/v1"
 LABEL = re.compile(r"lecture video new|课堂视频.*新", re.I)
-CHROMES = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
+CHROMES = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+           *(os.path.join(os.environ.get(d, ""), p) for p in (r"Google\Chrome\Application\chrome.exe", r"Microsoft\Edge\Application\msedge.exe")      # Windows 自带 Edge，同一个内核
+             for d in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData"))]
 
 
 class LectureError(Exception):
@@ -39,25 +41,35 @@ class Chrome:
     """通过管道控制的后台 Chrome。不开调试端口，别的程序连不上它。"""
 
     def __init__(self):
-        if os.name != "posix":
-            raise LectureError("取课堂内容目前只支持 macOS 和 Linux")
-        import fcntl
         exe = find_chrome()
         self.dir = tempfile.mkdtemp(prefix="crew-")
         child_in, self.w = os.pipe()
         self.r, child_out = os.pipe()
-        a, b = (fcntl.fcntl(fd, fcntl.F_DUPFD, 20) for fd in (child_in, child_out))      # 先挪到高位，免得互相覆盖
-        os.close(child_in)
-        os.close(child_out)
+        if os.name == "nt":
+            import msvcrt
+            for fd in (child_in, child_out, self.r, self.w):
+                msvcrt.setmode(fd, os.O_BINARY)
+            pipes = [msvcrt.get_osfhandle(fd) for fd in (child_in, child_out)]
+            for h in pipes:
+                os.set_handle_inheritable(h, True)
+            a, b, extra = child_in, child_out, [f"--remote-debugging-io-pipes={pipes[0]},{pipes[1]}"]
+            wiring = {"startupinfo": subprocess.STARTUPINFO(lpAttributeList={"handle_list": pipes})}      # 只把这两根管道交给它
+        else:
+            import fcntl
+            a, b = (fcntl.fcntl(fd, fcntl.F_DUPFD, 20) for fd in (child_in, child_out))      # 先挪到高位，免得互相覆盖
+            os.close(child_in)
+            os.close(child_out)
 
-        def wire():
-            os.dup2(a, 3)
-            os.dup2(b, 4)
+            def wire():
+                os.dup2(a, 3)
+                os.dup2(b, 4)
+
+            extra, wiring = [], {"preexec_fn": wire, "pass_fds": (3, 4, a, b)}
 
         self.proc = subprocess.Popen(
-            [exe, "--headless=new", "--remote-debugging-pipe", "--no-first-run", "--no-default-browser-check", "--mute-audio",
+            [exe, *extra, "--headless=new", "--remote-debugging-pipe", "--no-first-run", "--no-default-browser-check", "--mute-audio",
              "--use-mock-keychain", "--password-store=basic", f"--user-data-dir={self.dir}", "about:blank"],
-            preexec_fn=wire, pass_fds=(3, 4, a, b), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            **wiring, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.close(a)
         os.close(b)
         self.n, self.buf = 0, b""
